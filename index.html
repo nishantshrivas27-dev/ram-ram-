@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Resume Builder</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#e9ecef;
+    display:flex;
+    min-height:100vh;
+}
+
+/* LEFT */
+.editor{
+    width:45%;
+    background:#fff;
+    padding:20px;
+    overflow-y:auto;
+}
+.section{
+    background:#f8f9fa;
+    padding:15px;
+    margin-bottom:15px;
+}
+input,textarea{
+    width:100%;
+    margin:6px 0;
+    padding:8px;
+}
+h3{
+    margin-top:0;
+    border-bottom:2px solid #007bff;
+    color:#007bff;
+}
+.btn-add{
+    background:#28a745;
+    color:#fff;
+    border:none;
+    padding:6px 10px;
+    cursor:pointer;
+}
+.btn-pdf{
+    background:#e84118;
+    color:#fff;
+    border:none;
+    width:100%;
+    padding:14px;
+    font-size:18px;
+    cursor:pointer;
+}
+
+/* RIGHT */
+.preview{
+    width:55%;
+    background:#525659;
+    padding:30px;
+    overflow-y:auto;
+}
+#resume{
+    width:210mm;
+    min-height:297mm;
+    background:#fff;
+    padding:35px;
+}
+
+/* Resume */
+.header{
+    text-align:center;
+    border-bottom:2px solid #000;
+}
+.header h1{
+    margin:0;
+    text-transform:uppercase;
+}
+.title{
+    margin-top:15px;
+    font-weight:bold;
+    border-bottom:1px solid #000;
+}
+.entry{
+    margin-bottom:10px;
+}
+.entry-head{
+    display:flex;
+    justify-content:space-between;
+    font-weight:bold;
+}
+.hidden{display:none;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+td,th{border:1px solid #ccc;padding:6px;}
+ul{padding-left:20px;}
+</style>
+</head>
+
+<body>
+
+<!-- LEFT -->
+<div class="editor">
+
+<input id="in_name" placeholder="Full Name" oninput="render()">
+<input id="in_contact" placeholder="City | Phone | Email" oninput="render()">
+
+<div class="section">
+<h3>Objective</h3>
+<textarea id="in_obj" oninput="render()"></textarea>
+</div>
+
+<div class="section" id="edu-sec">
+<h3>Education</h3>
+<div class="edu">
+<input class="ed_deg" placeholder="Degree" oninput="render()">
+<input class="ed_inst" placeholder="Institute" oninput="render()">
+<input class="ed_year" placeholder="Year" oninput="render()">
+<input class="ed_score" placeholder="CGPA/%" oninput="render()">
+</div>
+<button class="btn-add" onclick="addEdu()">+ Add More</button>
+</div>
+
+<div class="section" id="exp-sec">
+<h3>Experience</h3>
+<div class="exp">
+<input class="ex_title" placeholder="Role" oninput="render()">
+<input class="ex_comp" placeholder="Company" oninput="render()">
+<input class="ex_dur" placeholder="Duration" oninput="render()">
+<textarea class="ex_desc" placeholder="Work Details" oninput="render()"></textarea>
+</div>
+<button class="btn-add" onclick="addExp()">+ Add More</button>
+</div>
+
+<div class="section" id="extra-sec">
+<h3>Extra-Curricular (Optional)</h3>
+<input class="extra" placeholder="Activity / Role" oninput="render()">
+<button class="btn-add" onclick="addExtra()">+ Add More</button>
+</div>
+
+<button class="btn-pdf" onclick="downloadPDF()">Download PDF</button>
+
+</div>
+
+<!-- RIGHT -->
+<div class="preview">
+<div id="resume">
+
+<div class="header">
+<h1 id="o_name">YOUR NAME</h1>
+<p id="o_contact"></p>
+</div>
+
+<div>
+<div class="title">Objective</div>
+<p id="o_obj"></p>
+</div>
+
+<div>
+<div class="title">Education</div>
+<table><tbody id="o_edu"></tbody></table>
+</div>
+
+<div>
+<div class="title">Experience</div>
+<div id="o_exp"></div>
+</div>
+
+<div id="o_extra_sec" class="hidden">
+<div class="title">Extra-Curricular Activities</div>
+<ul id="o_extra"></ul>
+</div>
+
+</div>
+</div>
+
+<script>
+function addEdu(){
+ let d=document.createElement("div");
+ d.className="edu";
+ d.innerHTML=`<input class="ed_deg" placeholder="Degree" oninput="render()">
+ <input class="ed_inst" placeholder="Institute" oninput="render()">
+ <input class="ed_year" placeholder="Year" oninput="render()">
+ <input class="ed_score" placeholder="CGPA/%" oninput="render()">`;
+ document.querySelector("#edu-sec .btn-add").before(d);
+}
+function addExp(){
+ let d=document.createElement("div");
+ d.className="exp";
+ d.innerHTML=`<input class="ex_title" placeholder="Role" oninput="render()">
+ <input class="ex_comp" placeholder="Company" oninput="render()">
+ <input class="ex_dur" placeholder="Duration" oninput="render()">
+ <textarea class="ex_desc" placeholder="Work Details" oninput="render()"></textarea>`;
+ document.querySelector("#exp-sec .btn-add").before(d);
+}
+function addExtra(){
+ let i=document.createElement("input");
+ i.className="extra";
+ i.placeholder="Activity / Role";
+ i.oninput=render;
+ document.querySelector("#extra-sec .btn-add").before(i);
+}
+
+function render(){
+ document.getElementById("o_name").innerText =
+   document.getElementById("in_name").value || "YOUR NAME";
+
+ document.getElementById("o_contact").innerText =
+   document.getElementById("in_contact").value;
+
+ document.getElementById("o_obj").innerText =
+   document.getElementById("in_obj").value;
+
+ let edu="";
+ document.querySelectorAll(".edu").forEach(e=>{
+  if(e.querySelector(".ed_deg").value)
+   edu+=`<tr><td>${e.querySelector(".ed_deg").value}</td>
+   <td>${e.querySelector(".ed_inst").value}</td>
+   <td>${e.querySelector(".ed_year").value}</td>
+   <td>${e.querySelector(".ed_score").value}</td></tr>`;
+ });
+ document.getElementById("o_edu").innerHTML=edu;
+
+ let exp="";
+ document.querySelectorAll(".exp").forEach(e=>{
+  if(e.querySelector(".ex_title").value)
+   exp+=`<div class="entry">
+   <div class="entry-head">
+   <span>${e.querySelector(".ex_title").value}</span>
+   <span>${e.querySelector(".ex_dur").value}</span></div>
+   <em>${e.querySelector(".ex_comp").value}</em>
+   <p>${e.querySelector(".ex_desc").value}</p></div>`;
+ });
+ document.getElementById("o_exp").innerHTML=exp;
+
+ let extra="";
+ document.querySelectorAll(".extra").forEach(x=>{
+  if(x.value) extra+=<li>${x.value}</li>;
+ });
+ document.getElementById("o_extra").innerHTML=extra;
+ document.getElementById("o_extra_sec")
+   .classList.toggle("hidden", extra==="");
+}
+
+function downloadPDF(){
+ let clone=document.getElementById("resume").cloneNode(true);
+ clone.style.display="block";
+ document.body.appendChild(clone);
+
+ html2pdf().set({
+   margin:10,
+   filename:'Resume.pdf',
+   html2canvas:{scale:2},
+   jsPDF:{format:'a4'}
+ }).from(clone).save().then(()=>clone.remove());
+}
+
+render();
+</script>
+
+</body>
+</html>
